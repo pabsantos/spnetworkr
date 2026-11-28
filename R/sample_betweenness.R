@@ -46,12 +46,33 @@ eval_sampled_edge_betweenness <- function(g, eb, frac, rep) {
     )
 }
 
+#' Add the exact edge betweenness to the sampling benchmark
+#'
+#' The exact calculation is the 100% sample, so it is appended as a row with
+#' perfect agreement (Spearman 1, RMSE and MAE 0) and its own run time,
+#' instead of being computed again as a sample.
+#'
+#' @param metrics Data frame from `eval_sampled_edge_betweenness()` rows.
+#' @param secs Elapsed time of the exact calculation in seconds.
+#' @return `metrics` with one extra row for `frac = 1`.
+add_exact_eb_metrics <- function(metrics, secs) {
+    exact <- data.frame(
+        frac = 1,
+        rep = 1L,
+        secs = secs,
+        spearman = 1,
+        rmse = 0,
+        mae = 0
+    )
+    rbind(metrics, exact)
+}
+
 #' Plot the sampled edge betweenness benchmark
 #'
 #' One panel per metric (Spearman, RMSE, MAE, elapsed time) against the
 #' sample fraction: repetitions as faint points, their mean as a solid point.
 #'
-#' @param metrics Data frame from `eval_sampled_edge_betweenness()` rows.
+#' @param metrics Data frame from `add_exact_eb_metrics()`.
 #' @param path Output PNG path.
 #' @return `path`.
 plot_eb_sampling <- function(metrics, path) {

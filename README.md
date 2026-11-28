@@ -44,8 +44,9 @@ Written to `data/`:
 Plots are written to `plots/`:
 
 - `sp_graph_eb_sampling.png`: Spearman, RMSE, MAE and run time of edge
-  betweenness estimated from random source-vertex samples (1-100%, 5 reps),
-  against the exact `eb`; the table is `targets::tar_read(eb_sample_metrics)`
+  betweenness estimated from random source-vertex samples (1-90%, 10 reps),
+  against the exact `eb` (shown at 100% with its own run time); the table is
+  `targets::tar_read(eb_sample_results)`
 
 Test runs use the `sp_graph_test` prefix. Random-graph parameters are available
 via `targets::tar_read(g_random_params)`.

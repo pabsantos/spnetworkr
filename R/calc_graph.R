@@ -47,6 +47,16 @@ calc_edge_betweenness <- function(g) {
     return(eb)
 }
 
+#' Normalized edge betweenness and its run time
+#'
+#' @param g An igraph graph.
+#' @return List with `eb`, from `calc_edge_betweenness()`, and `secs`, the
+#'   elapsed time of the calculation in seconds.
+time_edge_betweenness <- function(g) {
+    secs <- system.time(eb <- calc_edge_betweenness(g))[["elapsed"]]
+    return(list(eb = eb, secs = secs))
+}
+
 #' Random graph with the same degree sequence
 #'
 #' @param g An igraph graph.
