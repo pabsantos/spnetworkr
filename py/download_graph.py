@@ -25,7 +25,7 @@ def stringify_lists(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def main(polygon_path, graphml_path, nodes_path, edges_path):
     polygon = gpd.read_file(polygon_path).to_crs(4326).geometry.union_all()
-    graph = ox.graph_from_polygon(polygon, network_type="drive")
+    graph = ox.graph_from_polygon(polygon, network_type="drive", retain_all=False)
     ox.save_graphml(graph, graphml_path)
 
     nodes, edges = ox.graph_to_gdfs(graph)
