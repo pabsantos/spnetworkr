@@ -2,7 +2,7 @@ library(targets)
 
 tar_option_set(
     packages = c("sf", "igraph", "Matrix"),
-    controller = crew::crew_controller_local(workers = 4)
+    # controller = crew::crew_controller_local(workers = 4)
 )
 
 tar_source()
