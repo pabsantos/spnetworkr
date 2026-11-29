@@ -63,45 +63,75 @@ list(
         ),
         format = "file"
     ),
-    # Border effect: SP + first-order neighbor OD zones
+    # Border effect: exact edge betweenness on nested areas, Sé -> RMSP
     tar_target(
-        graph_files_nb,
+        eb_samples,
+        if (test) "se" else c("se", "centro", "sp", "sp_buffer", "rmsp")
+    ),
+    tar_target(se_file, "data-raw/subprefeitura_se.geojson", format = "file"),
+    tar_target(centro_file, "data-raw/minianel.geojson", format = "file"),
+    tar_target(
+        sample_zones,
+        select_sample_zones(zones_file, eb_samples, se_file, centro_file),
+        pattern = map(eb_samples),
+        iteration = "list"
+    ),
+    tar_target(
+        sample_graph_files,
         {
             download_script
-            download_graph(zones_file, test = test, neighbors = TRUE)
+            download_zones_graph(
+                sample_zones,
+                paste0(
+                    if (test) "sp_graph_test" else "sp_graph",
+                    "_eb_",
+                    eb_samples
+                )
+            )
         },
-        format = "file"
+        pattern = map(eb_samples, sample_zones),
+        format = "file",
+        iteration = "list"
     ),
-    tar_target(g_nb, read_graph(graph_files_nb[1], format = "graphml")),
-    tar_target(e_nb, st_read(graph_files_nb[3])),
-    tar_target(eb_nb, calc_sp_edge_betweenness(g_nb, V(g)$id)),
-    tar_target(eb_border, compare_eb_border(e, eb, vcount(g), e_nb, eb_nb)),
     tar_target(
-        eb_border_file,
+        sample_eb,
+        calc_sample_eb(eb_samples, sample_graph_files),
+        pattern = map(eb_samples, sample_graph_files),
+        iteration = "list"
+    ),
+    tar_target(
+        eb_samples_table,
+        do.call(rbind, lapply(sample_eb, `[[`, "summary"))
+    ),
+    tar_target(
+        eb_samples_table_file,
         {
             path <- if (test) {
-                "data/sp_graph_test_eb_border_effect.csv"
+                "data/sp_graph_test_eb_samples.csv"
             } else {
-                "data/sp_graph_eb_border_effect.csv"
+                "data/sp_graph_eb_samples.csv"
             }
-            write.csv(eb_border$stats, path, row.names = FALSE)
+            write.csv(eb_samples_table, path, row.names = FALSE)
             path
         },
         format = "file"
     ),
     tar_target(
-        eb_border_plot_file,
-        plot_eb_border_maps(
-            e,
-            eb_border$pairs,
-            zones_file,
-            test,
-            if (test) {
-                "plots/sp_graph_test_eb_border_effect.png"
-            } else {
-                "plots/sp_graph_eb_border_effect.png"
-            }
+        eb_samples_plot_files,
+        plot_eb_sample(
+            sample_graph_files[3],
+            sample_eb$eb,
+            sample_zones,
+            eb_sample_labels[[eb_samples]],
+            paste0(
+                "plots/",
+                if (test) "sp_graph_test" else "sp_graph",
+                "_eb_sample_",
+                eb_samples,
+                ".png"
+            )
         ),
+        pattern = map(eb_samples, sample_graph_files, sample_eb, sample_zones),
         format = "file"
     ),
     tar_target(k, degree(g)),
