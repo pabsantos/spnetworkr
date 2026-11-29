@@ -104,10 +104,7 @@ plot_eb_sampling <- function(metrics, path) {
         ggplot2::geom_point(colour = series, alpha = 0.35, size = 1.5) +
         ggplot2::geom_point(data = means, colour = series, size = 2.5) +
         ggplot2::facet_wrap(~metric, scales = "free_y", axes = "all_x") +
-        ggplot2::scale_x_log10(
-            breaks = sort(unique(metrics$frac)),
-            labels = scales::label_percent()
-        ) +
+        ggplot2::scale_x_continuous(labels = scales::label_percent()) +
         ggplot2::scale_y_continuous(
             labels = function(x) {
                 if (max(abs(x), na.rm = TRUE) < 0.01) {
