@@ -46,3 +46,33 @@ download_graph <- function(
 
     paths
 }
+
+#' Download the drive network inside a set of OD zones with OSMnx
+#'
+#' Same as the tail of `download_graph()`, for an area that is already
+#' selected.
+#'
+#' @param zones sf data frame of the OD zones that make up the area.
+#' @param name Output file name prefix.
+#' @param out_dir Output directory.
+#' @return Paths to the graphml, nodes geojson and edges geojson.
+download_zones_graph <- function(zones, name, out_dir = "data") {
+    polygon_path <- tempfile(fileext = ".geojson")
+    sf::st_write(zones, polygon_path, quiet = TRUE)
+
+    paths <- paste0(
+        file.path(out_dir, name),
+        c(".graphml", "_nodes.geojson", "_edges.geojson")
+    )
+    dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+
+    status <- system2(
+        "uv",
+        c("run", "py/download_graph.py", polygon_path, paths)
+    )
+    if (status != 0) {
+        stop("py/download_graph.py failed")
+    }
+
+    paths
+}

@@ -48,8 +48,23 @@ Plots are written to `plots/`:
   against the exact `eb` (shown at 100% with its own run time); the table is
   `targets::tar_read(eb_sample_results)`
 
-Test runs use the `sp_graph_test` prefix. Random-graph parameters are available
-via `targets::tar_read(g_random_params)`.
+Border effect on nested areas: exact edge betweenness (all pairs of each
+graph, normalized by `n(n - 1)`) on five networks, each a union of OD zones:
+Sé subprefecture (`se`), expanded center (`centro`, the mini-anel/rodízio
+area), São Paulo (`sp`), São Paulo plus the OD zones that touch it
+(`sp_buffer`) and the whole metropolitan region (`rmsp`). `se` and `centro`
+take the zones with at least half of their area inside the GeoSampa polygons
+in `data-raw/` (layers `geoportal:subprefeitura` and
+`geoportal:restricao_circulacao_veiculo_mian`).
+
+- `plots/sp_graph_eb_sample_<sample>.png`: map and histogram of `eb` per sample
+- `data/sp_graph_eb_samples.csv`: vertices, edges and network length (km,
+  two-way streets counted once) per sample
+- `data/sp_graph_eb_<sample>*`: raw network of each sample
+
+Test runs use the `sp_graph_test` prefix (and only the `se` sample).
+Random-graph parameters are available via
+`targets::tar_read(g_random_params)`.
 
 ## Structure
 
@@ -58,5 +73,6 @@ _targets.R               pipeline definition
 R/download_graph.R       builds the study-area polygon and calls the Python script
 R/calc_graph.R           metric calculations and exports
 py/download_graph.py     OSMnx download and GraphML/GeoJSON export
-data-raw/                OD survey zones
+R/eb_samples.R           nested-area edge betweenness samples
+data-raw/                OD survey zones, Sé subprefecture and mini-anel polygons
 ```
